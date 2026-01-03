@@ -138,7 +138,7 @@ const RestaurantDetails = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-wrap justify-center p-5">
+      <div className="flex flex-wrap justify-center gap-2 sm:gap-4 p-3 sm:p-5">
         {Array.from({ length: 8 }).map((_, index) => (
           <ShimmerCard key={index} />
         ))}
@@ -147,65 +147,63 @@ const RestaurantDetails = () => {
   }
 
   if (error) {
-    return <h1 className="text-center text-red-500">Error: {error.message}</h1>;
+    return <h1 className="text-center text-red-500 p-4 text-lg sm:text-xl">Error: {error.message}</h1>;
   }
 
   if (fullMenuData.length === 0) {
     return (
-      <div className="p-5 font-sans max-w-2xl mx-auto">
-        <h1 className="text-center text-orange-500 text-4xl mb-5">
-          {restaurantName}
-        </h1>
-        <h2 className="text-center text-lg">
-          Sorry, Restaurant is closed. Please come again tomorrow.
-        </h2>
+      <div className="page-container">
+        <div className="content-card">
+          <h1 className="page-title">{restaurantName}</h1>
+          <h2 className="text-center text-base sm:text-lg">
+            Sorry, Restaurant is closed. Please come again tomorrow.
+          </h2>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-5 font-sans max-w-4xl mx-auto bg-gradient-to-r from-blue-50 to-purple-50 min-h-screen">
-      <div className="mb-5 p-5 border border-gray-300 rounded-lg shadow-lg bg-gradient-to-r from-white to-gray-100">
-        <h1 className="text-center text-orange-500 text-4xl mb-2">
-          {resturantDetails.name}
-        </h1>
-        <p className="text-center text-gray-600 mb-1">
-          {resturantDetails.address}
-        </p>
-        <p className="text-center text-gray-600">{resturantDetails.area}</p>
+    <div className="page-container">
+      <div className="restaurant-header">
+        <h1 className="restaurant-title">{resturantDetails.name}</h1>
+        <p className="restaurant-info">{resturantDetails.address}</p>
+        <p className="restaurant-info">{resturantDetails.area}</p>
       </div>
-      <div className="flex justify-between items-center mb-5">
-        <div className="flex items-center">
+
+      <div className="filter-controls">
+        <label className="filter-checkbox">
           <input
             type="checkbox"
             id="excludeOutOfStock"
             checked={excludeOutOfStock}
             onChange={handleExcludeOutOfStock}
-            className="mr-2"
+            className="w-5 h-5"
           />
-          <label htmlFor="excludeOutOfStock">Exclude Out Of Stock Items</label>
-        </div>
-        <div className="flex space-x-2">
+          <span className="text-sm sm:text-base">Exclude Out Of Stock Items</span>
+        </label>
+        <div className="filter-buttons">
           <button
-            className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600"
+            className="filter-btn bg-green-500 hover:bg-green-600"
             onClick={handleExpandAll}
           >
             Expand All
           </button>
           <button
-            className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+            className="filter-btn bg-red-500 hover:bg-red-600"
             onClick={handleCollapseAll}
           >
             Collapse All
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-5">
+
+      <div className="flex flex-col gap-4 sm:gap-5">
         {filteredMenu.map((section, index) => (
           <React.Fragment key={index}>
             {Array.isArray(section.data) && section.data[0]?.itemCards ? (
               <>
-                <h2 className="text-2xl font-bold mb-4">{section.title}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-4">{section.title}</h2>
                 {section.data.map(
                   (nestedSection, nestedIndex) =>
                     nestedSection.itemCards?.length > 0 && (
@@ -213,10 +211,10 @@ const RestaurantDetails = () => {
                         key={nestedIndex}
                         trigger={
                           <div
-                            className="flex justify-between items-center"
+                            className="section-header"
                             onClick={() => handleToggle(index, nestedIndex)}
                           >
-                            <h3 className="text-xl font-medium mb-2">
+                            <h3 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">
                               {nestedSection.title}
                             </h3>
                             <FontAwesomeIcon
@@ -230,41 +228,37 @@ const RestaurantDetails = () => {
                         }
                         open={expandedSections[`${index}-${nestedIndex}`]}
                       >
-                        <div className="flex flex-wrap">
+                        <div className="flex flex-col">
                           {nestedSection.itemCards.map((item, itemIndex) => (
-                            <div
-                              key={itemIndex}
-                              className="flex items-start border border-gray-200 rounded-lg p-3 shadow w-full mb-4 bg-white"
-                            >
+                            <div key={itemIndex} className="menu-item-card">
                               <img
-                                src={`${CDN_URL}${
-                                  item?.card?.info?.imageId
+                                src={`${CDN_URL}${item?.card?.info?.imageId
                                     ? item.card.info.imageId
                                     : '5d34a0bfc7d64844b2ff27367833b494'
-                                }`}
+                                  }`}
                                 alt={item.card.info.name}
-                                className="w-48 h-48 rounded object-cover mr-5"
+                                className="menu-item-image"
                               />
-                              <div className="flex-1">
-                                <h2 className="text-2xl text-gray-800 mb-2">
+                              <div className="menu-item-content">
+                                <h2 className="menu-item-title">
                                   {item.card.info.name}
                                 </h2>
-                                <p className="text-lg font-bold text-gray-600 mb-2">
+                                <p className="menu-item-category">
                                   {item.card.info.category}
                                 </p>
-                                <p className="text-md text-gray-600 mb-2">
+                                <p className="menu-item-description">
                                   {item.card.info.description}
                                 </p>
-                                <p className="text-xl text-green-700 font-bold">
+                                <p className="menu-item-price">
                                   Price:{' '}
                                   {item?.card?.info?.defaultPrice
                                     ? `₹${item.card.info.defaultPrice / 100}`
                                     : `₹${item.card.info.price / 100}`}
                                 </p>
                                 {isItemInCart(item.card.info.id) ? (
-                                  <div className="flex items-center mt-2">
+                                  <div className="quantity-controls">
                                     <button
-                                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                                      className="quantity-btn"
                                       onClick={() =>
                                         handleDecreaseQuantity(
                                           item.card.info.id
@@ -273,11 +267,11 @@ const RestaurantDetails = () => {
                                     >
                                       -
                                     </button>
-                                    <span className="mx-2">
+                                    <span className="px-2 text-base sm:text-lg">
                                       {isItemInCart(item.card.info.id).quantity}
                                     </span>
                                     <button
-                                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                                      className="quantity-btn"
                                       onClick={() =>
                                         handleIncreaseQuantity(
                                           item.card.info.id
@@ -289,7 +283,7 @@ const RestaurantDetails = () => {
                                   </div>
                                 ) : (
                                   <button
-                                    className="bg-blue-500 text-white px-4 py-2 rounded-lg mt-2 hover:bg-blue-600"
+                                    className="btn-primary mt-2 w-full sm:w-auto"
                                     onClick={() =>
                                       handleAddItem(item.card.info)
                                     }
@@ -310,10 +304,10 @@ const RestaurantDetails = () => {
                 <Collapsible
                   trigger={
                     <div
-                      className="flex justify-between items-center"
+                      className="section-header"
                       onClick={() => handleToggle(index)}
                     >
-                      <h2 className="text-2xl font-bold mb-4">
+                      <h2 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-4">
                         {section.title}
                       </h2>
                       <FontAwesomeIcon
@@ -325,52 +319,48 @@ const RestaurantDetails = () => {
                   }
                   open={expandedSections[index]}
                 >
-                  <div className="flex flex-wrap">
+                  <div className="flex flex-col">
                     {section.data.map((item, itemIndex) => (
-                      <div
-                        key={itemIndex}
-                        className="flex items-start border border-gray-200 rounded-lg p-3 shadow w-full mb-4 bg-white"
-                      >
+                      <div key={itemIndex} className="menu-item-card">
                         <img
-                          src={`${CDN_URL}${
-                            item?.card?.info?.imageId
+                          src={`${CDN_URL}${item?.card?.info?.imageId
                               ? item.card.info.imageId
                               : '5d34a0bfc7d64844b2ff27367833b494'
-                          }`}
+                            }`}
                           alt={item.card.info.name}
-                          className="w-48 h-48 rounded object-cover mr-5"
+                          className="menu-item-image"
                         />
-                        <div className="flex-1">
-                          <h2 className="text-2xl text-gray-800 mb-2">
+                        <div className="menu-item-content">
+                          <h2 className="menu-item-title">
                             {item.card.info.name}
                           </h2>
-                          <p className="text-lg font-bold text-gray-600 mb-2">
+                          <p className="menu-item-category">
                             {item.card.info.category}
                           </p>
-                          <p className="text-md text-gray-600 mb-2">
+                          <p className="menu-item-description">
                             {item.card.info.description}
                           </p>
-                          <p className="text-xl text-green-700 font-bold">
+                          <p className="menu-item-price">
                             Price:{' '}
                             {item?.card?.info?.defaultPrice
                               ? `₹${item.card.info.defaultPrice / 100}`
                               : `₹${item.card.info.price / 100}`}
                           </p>
                           {isItemInCart(item.card.info.id) ? (
-                            <div className="flex items-center mt-2">
+                            <div className="quantity-controls">
                               <button
-                                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                                className="quantity-btn"
                                 onClick={() =>
                                   handleDecreaseQuantity(item.card.info.id)
                                 }
                               >
                                 -
                               </button>
-                              <span className="mx-2">
+                              <span className="px-2 text-base sm:text-lg">
                                 {isItemInCart(item.card.info.id).quantity}
                               </span>
                               <button
-                                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                                className="quantity-btn"
                                 onClick={() =>
                                   handleIncreaseQuantity(item.card.info.id)
                                 }
@@ -380,7 +370,7 @@ const RestaurantDetails = () => {
                             </div>
                           ) : (
                             <button
-                              className="bg-blue-500 text-white px-4 py-2 rounded-lg mt-2 hover:bg-blue-600"
+                              className="btn-primary mt-2 w-full sm:w-auto"
                               onClick={() => handleAddItem(item.card.info)}
                             >
                               Add To Cart
@@ -395,7 +385,7 @@ const RestaurantDetails = () => {
             )}
             {index < filteredMenu.length - 1 &&
               filteredMenu[index + 1].data?.length > 0 && (
-                <hr className="my-5 border-t border-gray-300" />
+                <hr className="my-4 sm:my-5 border-t border-gray-300" />
               )}
           </React.Fragment>
         ))}

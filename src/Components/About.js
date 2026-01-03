@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import UserContext from '../utils/UserContext';
+
 class AboutUs extends Component {
   constructor(props) {
     super(props);
@@ -31,59 +32,62 @@ class AboutUs extends Component {
 
     if (loading) {
       return (
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>Loading...</div>
+        <div className="about-container flex items-center justify-center">
+          <div className="text-lg sm:text-xl animate-pulse">Loading...</div>
+        </div>
       );
     }
 
     if (error) {
       return (
-        <div style={{ textAlign: 'center', marginTop: '20px', color: 'red' }}>
-          Error: {error.message}
+        <div className="about-container flex items-center justify-center">
+          <div className="text-red-500 text-base sm:text-lg">
+            Error: {error.message}
+          </div>
         </div>
       );
     }
 
     return (
-      <div style={styles.container}>
-       
-        <h1 style={styles.header}>About Us</h1>
-        <p style={styles.description}>
+      <div className="about-container">
+        <h1 className="about-header">About Us</h1>
+        <p className="about-description">
           Thank you for checking out this project! If you like what you see,
           please connect on LinkedIn:
           <a
             href="https://www.linkedin.com/in/suhaibk9/"
             target="_blank"
             rel="noopener noreferrer"
-            style={styles.link}
+            className="about-link"
           >
             Suhaib Khan
           </a>
         </p>
         {userData && (
-          <div style={styles.profile}>
+          <div className="about-profile">
             <img
               src={userData.avatar_url}
               alt="Profile"
-              style={styles.avatar}
+              className="about-avatar"
             />
-            <div style={styles.profileDetails}>
-              <h2 style={styles.name}>{userData.name}</h2>
-              <p style={styles.bio}>{userData.bio}</p>
-              <p style={styles.location}>
+            <div className="about-profile-details">
+              <h2 className="about-name">{userData.name}</h2>
+              <p className="about-bio">{userData.bio}</p>
+              <p className="about-info">
                 <strong>Location:</strong> {userData.location}
               </p>
-              <p style={styles.company}>
+              <p className="about-info">
                 <strong>Company:</strong> {userData.company}
               </p>
-              <p style={styles.repo}>
+              <p className="about-info">
                 <strong>Public Repositories:</strong> {userData.public_repos}
               </p>
-              <p style={styles.githubLink}>
+              <p className="mt-4">
                 <a
                   href={userData.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={styles.link}
+                  className="about-link text-base sm:text-lg"
                 >
                   GitHub Profile
                 </a>
@@ -95,64 +99,5 @@ class AboutUs extends Component {
     );
   }
 }
-
-const styles = {
-  container: {
-    textAlign: 'center',
-    padding: '20px',
-    fontFamily: 'Arial, sans-serif',
-  },
-  header: {
-    fontSize: '36px',
-    margin: '20px 0',
-  },
-  description: {
-    fontSize: '18px',
-    margin: '20px 0',
-  },
-  link: {
-    color: '#007bff',
-    textDecoration: 'none',
-    marginLeft: '5px',
-  },
-  profile: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    marginTop: '20px',
-  },
-  avatar: {
-    width: '150px',
-    height: '150px',
-    borderRadius: '50%',
-  },
-  profileDetails: {
-    textAlign: 'left',
-    marginTop: '20px',
-  },
-  name: {
-    fontSize: '24px',
-    margin: '10px 0',
-  },
-  bio: {
-    fontSize: '16px',
-    margin: '10px 0',
-  },
-  location: {
-    fontSize: '16px',
-    margin: '10px 0',
-  },
-  company: {
-    fontSize: '16px',
-    margin: '10px 0',
-  },
-  repo: {
-    fontSize: '16px',
-    margin: '10px 0',
-  },
-  githubLink: {
-    marginTop: '20px',
-  },
-};
 
 export default AboutUs;

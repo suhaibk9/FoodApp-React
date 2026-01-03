@@ -5,18 +5,29 @@ const PaymentFailed = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-center">
-      <div className="bg-gradient-to-r from-white to-gray-100 p-10 rounded-lg shadow-lg max-w-2xl w-full text-center">
-        <h1 className="text-red-500 text-4xl font-bold mb-5">Payment Failed</h1>
-        <p className="text-lg mb-4">
+    <div className="page-container flex items-center justify-center">
+      <div className="content-card text-center">
+        <div className="text-5xl sm:text-6xl mb-4">😔</div>
+        <h1 className="text-red-500 text-2xl sm:text-3xl md:text-4xl font-bold mb-5">
+          Payment Failed
+        </h1>
+        <p className="text-base md:text-lg mb-6 text-gray-600">
           Unfortunately, your payment could not be processed. Please try again.
         </p>
-        <button
-          onClick={() => navigate('/checkout')}
-          className="px-5 py-3 bg-orange-500 text-white rounded-lg font-semibold mt-5 hover:bg-orange-600 transition duration-300"
-        >
-          Try Again
-        </button>
+        <div className="space-y-3">
+          <button
+            onClick={() => navigate('/checkout')}
+            className="btn-primary w-full sm:w-auto"
+          >
+            Try Again
+          </button>
+          <button
+            onClick={() => navigate('/')}
+            className="btn-secondary bg-gray-200 text-gray-700 hover:bg-gray-300 w-full sm:w-auto block sm:inline-block ml-0 sm:ml-3"
+          >
+            Go to Home
+          </button>
+        </div>
       </div>
     </div>
   );
