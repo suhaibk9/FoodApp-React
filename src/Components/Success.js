@@ -1,121 +1,94 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { Link } from 'react-router-dom';
 import Confetti from 'react-confetti';
 import useWindowSize from 'react-use/lib/useWindowSize';
-import { clearCart, setOrderSummary } from '../utils/cartSlice';
+import { clearCart } from '../utils/cartSlice';
+
+const readOrder = (storage, key) => {
+  try {
+    const order = JSON.parse(storage.getItem(key));
+    return Array.isArray(order?.items) ? order : null;
+  } catch {
+    return null;
+  }
+};
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const Success = () => {
-  const orderSummary = useSelector((state) => state.cart.orderSummary);
-  const navigate = useNavigate();
-  const { width, height } = useWindowSize();
-  const [isConfettiRunning, setIsConfettiRunning] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
+  const { width, height } = useWindowSize();
+  // A new order is read once from localStorage. sessionStorage keeps it on
+  // screen if the page is refreshed.
+  const [newOrder] = useState(() => readOrder(localStorage, 'orderSummary'));
+  const [order] = useState(
+    () => newOrder || readOrder(sessionStorage, 'lastOrder')
+  );
+  const [showConfetti, setShowConfetti] = useState(
+    () => Boolean(newOrder) && !prefersReducedMotion()
+  );
 
   useEffect(() => {
-    const savedSummary = localStorage.getItem('orderSummary');
-    if (!orderSummary && savedSummary) {
-      dispatch(setOrderSummary(JSON.parse(savedSummary)));
-    }
+    if (!newOrder) return undefined;
+    sessionStorage.setItem('lastOrder', JSON.stringify(newOrder));
+    localStorage.removeItem('orderSummary');
     dispatch(clearCart());
-    setTimeout(() => {
-      localStorage.removeItem('orderSummary');
-    }, 1000);
-    setIsLoading(false);
-
-    const timer = setTimeout(() => {
-      setIsConfettiRunning(false);
-    }, 10000);
-
+    const timer = setTimeout(() => setShowConfetti(false), 6000);
     return () => clearTimeout(timer);
-  }, [orderSummary, dispatch]);
+  }, [newOrder, dispatch]);
 
-  if (isLoading) {
+  if (!order) {
     return (
-      <div className="page-container flex items-center justify-center">
+      <main className="page-container">
         <div className="content-card text-center">
-          <div className="animate-pulse">
-            <h1 className="page-title">Loading...</h1>
-            <p className="text-base md:text-lg text-gray-600">
-              Retrieving your order summary. Please wait...
-            </p>
-          </div>
+          <h1 className="page-title">No order found</h1>
+          <p className="message-text">Place an order to see it here.</p>
+          <Link to="/" className="btn-primary mt-5">
+            Browse restaurants
+          </Link>
         </div>
-      </div>
-    );
-  }
-
-  if (!orderSummary) {
-    return (
-      <div className="page-container flex items-center justify-center">
-        <div className="content-card text-center">
-          <h1 className="text-red-500 text-2xl sm:text-3xl md:text-4xl font-bold mb-5">Oops!</h1>
-          <p className="text-base md:text-lg mb-4 text-gray-600">
-            No order summary found. Please place an order first.
-          </p>
-          <button
-            onClick={() => navigate('/')}
-            className="btn-primary"
-          >
-            Go to Home
-          </button>
-        </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="page-container flex items-center justify-center">
-      {isConfettiRunning && <Confetti width={width} height={height} />}
-      <div className="content-card text-center">
-        <div className="text-5xl sm:text-6xl mb-4">🎉</div>
-        <h1 className="page-title">Thank You!</h1>
-        <p className="text-base md:text-lg mb-4 text-gray-600">
+    <main className="page-container">
+      {showConfetti && (
+        <Confetti width={width} height={height} recycle={false} />
+      )}
+      <div className="content-card">
+        <h1 className="page-title">Thank you!</h1>
+        <p className="message-text">
           Your order from{' '}
-          <span className="font-semibold text-gray-800">{orderSummary.restaurantName}</span>{' '}
-          has been placed successfully.
+          <span className="font-semibold text-stone-900">
+            {order.restaurantName}
+          </span>{' '}
+          has been placed.
         </p>
-
-        <div className="bg-gray-50 rounded-lg p-4 mb-4 text-left">
-          <p className="font-bold text-lg md:text-xl mb-3 text-gray-800">Order Summary</p>
-          <ul className="list-none p-0 text-sm md:text-base space-y-2">
-            {orderSummary.items.map((item) => (
-              <li key={item.id} className="flex justify-between py-1 border-b border-gray-200 last:border-0">
-                <span>{item.name}</span>
-                <span className="text-gray-600">× {item.quantity}</span>
-              </li>
-            ))}
-          </ul>
+        <h2 className="mt-6 text-lg font-bold">Order summary</h2>
+        <ul>
+          {order.items.map((item) => (
+            <li key={item.id} className="cart-item">
+              <span className="min-w-0 flex-1">{item.name}</span>
+              <span className="text-stone-600">× {item.quantity}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="order-summary">
+          <p>Total Items: {order.totalQuantity}</p>
+          <p>Delivery: ₹{order.deliveryCost}</p>
+          <p className="order-total">Total: ₹{order.totalCost}</p>
         </div>
-
-        <div className="text-left text-sm md:text-base space-y-2 mb-5 bg-green-50 p-4 rounded-lg">
-          <div className="flex justify-between">
-            <span>Total Items:</span>
-            <span className="font-semibold">{orderSummary.totalQuantity}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Delivery:</span>
-            <span>₹{orderSummary.deliveryCost}</span>
-          </div>
-          <div className="flex justify-between text-lg font-bold pt-2 border-t border-green-200">
-            <span>Total:</span>
-            <span className="text-green-600">₹{orderSummary.totalCost}</span>
-          </div>
-        </div>
-
-        <p className="text-base md:text-lg mb-4 text-gray-600">
-          🚴 Your order will be delivered in <span className="font-semibold">30 minutes</span>.
+        <p className="notice mt-6">
+          This is a demo store, so no food is on its way.
         </p>
-
-        <button
-          onClick={() => navigate('/')}
-          className="btn-primary w-full sm:w-auto"
-        >
-          Order More Food
-        </button>
+        <Link to="/" className="btn-primary mt-4 w-full">
+          Order more food
+        </Link>
       </div>
-    </div>
+    </main>
   );
 };
 

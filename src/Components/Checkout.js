@@ -1,199 +1,217 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { clearCart, setOrderSummary } from '../utils/cartSlice';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { setOrderSummary } from '../utils/cartSlice';
 import { Payment_URL } from '../utils/constants';
+import {
+  formatRupees,
+  getCartTotalPaise,
+  getPricePaise,
+} from '../utils/money';
+
+const DELIVERY_OPTIONS = [
+  { rupees: 30, label: 'Standard Delivery (₹30)' },
+  { rupees: 50, label: 'Express Delivery (₹50)' },
+];
+
+const FIELDS = [
+  { id: 'name', label: 'Name', autoComplete: 'name' },
+  { id: 'number', label: 'Phone number', autoComplete: 'tel', type: 'tel' },
+  {
+    id: 'address',
+    label: 'Delivery address',
+    autoComplete: 'street-address',
+    multiline: true,
+  },
+];
+
+export const validate = ({ name, number, address }) => {
+  const errors = {};
+  if (!name.trim()) errors.name = 'Enter a name for the order.';
+  const digits = number.replace(/\D/g, '').length;
+  if (!/^[\d\s()+-]*$/.test(number) || digits < 7 || digits > 15) {
+    errors.number = 'Enter a phone number with 7 to 15 digits.';
+  }
+  if (!address.trim()) errors.address = 'Enter a delivery address.';
+  return errors;
+};
 
 const Checkout = () => {
-  const cartItems = useSelector((state) => state.cart.items);
-  const totalQuantity = useSelector((state) => state.cart.totalQuantity);
-  const cartRestaurantName = useSelector((state) => state.cart.restaurantName);
-  const [name, setName] = useState('');
-  const [number, setNumber] = useState('');
-  const [address, setAddress] = useState('');
+  const { items, totalQuantity, restaurantName } = useSelector(
+    (state) => state.cart
+  );
+  const dispatch = useDispatch();
+  const formRef = useRef(null);
+  const [values, setValues] = useState({ name: '', number: '', address: '' });
+  const [errors, setErrors] = useState({});
   const [delivery, setDelivery] = useState(30);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const [paymentError, setPaymentError] = useState(false);
 
-  const getTotal = () => {
-    return cartItems
-      .reduce((total, item) => {
-        const price = item.price ? item.price : item.defaultPrice;
-        return total + (price / 100) * item.quantity;
-      }, 0)
-      .toFixed(2);
+  // Coming back from Stripe with the browser's back button can restore this page
+  // exactly as it was left, with the button still disabled.
+  useEffect(() => {
+    const handlePageShow = (event) => event.persisted && setIsSubmitting(false);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
+  const itemTotalPaise = getCartTotalPaise(items);
+  const totalPaise = itemTotalPaise + delivery * 100;
+
+  const handleChange = ({ target }) => {
+    setValues((current) => ({ ...current, [target.name]: target.value }));
+    setErrors((current) => ({ ...current, [target.name]: undefined }));
   };
 
-  const totalCost = (parseFloat(getTotal()) + delivery).toFixed(2);
-
-  const handlePlaceOrder = async () => {
-    if (!name || !number || !address) {
-      alert(
-        'We need your Name, Phone Number, and Address for delivery. Please fill in the details.'
-      );
+  const handlePlaceOrder = async (event) => {
+    event.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    const firstInvalid = Object.keys(found)[0];
+    if (firstInvalid) {
+      formRef.current.elements[firstInvalid].focus();
       return;
     }
-    const proceed = window.confirm(
-      `For testing purposes, please use the following card details:\n
-    Card Number: 4242 4242 4242 4242\n
-    Expiry: 12/34\n
-    CVV: 567\n
-    Feel free to use any random POST CODE, EMAIL and NAME; there's no need to use your real ones. Click OK to proceed with the payment.`
-    );
 
-    // Only proceed if the user confirms
-    if (!proceed) {
-      setIsSubmitting(false);
-      return;
-    }
+    setPaymentError(false);
     setIsSubmitting(true);
-    const totalAmountInPaise = parseFloat(totalCost) * 100;
-    const summary = {
-      restaurantName: cartRestaurantName,
-      items: cartItems,
-      totalQuantity: totalQuantity,
-      deliveryCost: delivery,
-      totalCost: totalCost,
-    };
-    dispatch(setOrderSummary(summary));
-    localStorage.setItem('orderSummary', JSON.stringify(summary));
-
     try {
       const response = await fetch(Payment_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          totalAmount: totalAmountInPaise,
-        }),
+        body: JSON.stringify({ totalAmount: Math.round(totalPaise) }),
       });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { url } = await response.json();
-      if (url) {
-        window.location.href = url;
-      }
-    } catch (err) {
-      console.error('Error while creating checkout session', err);
+      if (!url) throw new Error('No payment page in the response');
+
+      const summary = {
+        restaurantName,
+        items,
+        totalQuantity,
+        deliveryCost: delivery,
+        totalCost: (totalPaise / 100).toFixed(2),
+      };
+      dispatch(setOrderSummary(summary));
+      localStorage.setItem('orderSummary', JSON.stringify(summary));
+      window.location.href = url;
+    } catch (error) {
+      console.error('Could not start the payment', error);
+      setPaymentError(true);
       setIsSubmitting(false);
     }
   };
 
+  if (items.length === 0) {
+    return (
+      <main className="page-container">
+        <div className="content-card text-center">
+          <h1 className="page-title">Your cart is empty</h1>
+          <p className="message-text">Add something before checking out.</p>
+          <Link to="/" className="btn-primary mt-5">
+            Browse restaurants
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <div className="page-container flex items-center justify-center">
-      <div className="content-card">
+    <main className="page-container">
+      <form
+        ref={formRef}
+        className="content-card"
+        onSubmit={handlePlaceOrder}
+        noValidate
+      >
         <h1 className="page-title">Checkout</h1>
-        {cartItems.length === 0 ? (
-          <div className="empty-cart">
-            <p className="empty-cart-text">Your cart is empty</p>
-          </div>
-        ) : (
-          <div>
-            <ul className="list-none p-0">
-              {cartItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="cart-item"
-                >
-                  <div className="cart-item-info">
-                    <h2 className="cart-item-name">{item.name}</h2>
-                    <p className="cart-item-price">
-                      ₹
-                      {(
-                        (item.price ? item.price : item.defaultPrice) / 100
-                      ).toFixed(2)}
-                    </p>
-                    <p className="text-sm sm:text-base">Quantity: {item.quantity}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 sm:mt-5">
-              <div className="form-group">
-                <label className="form-label">Name:</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => {
-                    const input = e.target.value;
-                    if (/^[a-zA-Z\s]*$/.test(input)) {
-                      setName(input);
-                    }
-                  }}
-                  className="form-input"
-                  disabled={isSubmitting}
-                  placeholder="Enter your name"
-                />
-              </div>
+        <ul className="mt-4">
+          {items.map((item) => (
+            <li key={item.id} className="cart-item">
+              <span className="min-w-0 flex-1">
+                {item.name}{' '}
+                <span className="whitespace-nowrap text-stone-600">
+                  × {item.quantity}
+                </span>
+              </span>
+              <span>{formatRupees(getPricePaise(item) * item.quantity)}</span>
+            </li>
+          ))}
+        </ul>
 
-              <div className="form-group">
-                <label className="form-label">Phone Number:</label>
-                <input
-                  type="text"
-                  value={number}
-                  onChange={(e) => {
-                    const input = e.target.value;
-                    if (/^\d*$/.test(input)) {
-                      setNumber(input);
-                    }
-                  }}
-                  className="form-input"
-                  disabled={isSubmitting}
-                  placeholder="Enter your phone number"
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Address:</label>
-                <textarea
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="form-input min-h-[100px]"
-                  disabled={isSubmitting}
-                  placeholder="Enter your delivery address"
-                />
-              </div>
-
-              <div className="radio-group">
-                <label className="radio-label">
-                  <input
-                    type="radio"
-                    value={30}
-                    checked={delivery === 30}
-                    onChange={(e) => setDelivery(Number(e.target.value))}
-                    className="w-5 h-5"
-                    disabled={isSubmitting}
-                  />
-                  <span className="text-sm sm:text-base">Standard Delivery (₹30)</span>
+        <fieldset disabled={isSubmitting} className="mt-6">
+          {FIELDS.map(({ id, label, multiline, type = 'text', ...rest }) => {
+            const Field = multiline ? 'textarea' : 'input';
+            return (
+              <div key={id} className="mb-4">
+                <label htmlFor={id} className="form-label">
+                  {label}
                 </label>
-                <label className="radio-label">
-                  <input
-                    type="radio"
-                    value={50}
-                    checked={delivery === 50}
-                    onChange={(e) => setDelivery(Number(e.target.value))}
-                    className="w-5 h-5"
-                    disabled={isSubmitting}
-                  />
-                  <span className="text-sm sm:text-base">Express Delivery (₹50)</span>
-                </label>
+                <Field
+                  {...rest}
+                  {...(multiline ? { rows: 3 } : { type })}
+                  id={id}
+                  name={id}
+                  value={values[id]}
+                  onChange={handleChange}
+                  className="input-field"
+                  aria-invalid={Boolean(errors[id])}
+                  aria-describedby={errors[id] ? `${id}-error` : undefined}
+                />
+                {errors[id] && (
+                  <p id={`${id}-error`} className="form-error">
+                    {errors[id]}
+                  </p>
+                )}
               </div>
-            </div>
-            <div className="order-summary">
-              <h2 className="order-summary-row">Item Total: ₹{getTotal()}</h2>
-              <h2 className="order-summary-row">Delivery: ₹{delivery}</h2>
-              <h2 className="order-summary-row font-bold">Total: ₹{totalCost}</h2>
-            </div>
-            <button
-              onClick={handlePlaceOrder}
-              className={`checkout-btn ${isSubmitting ? 'bg-gray-400' : 'bg-orange-500 hover:bg-orange-600'
-                }`}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Placing Order...' : 'Place Order'}
-            </button>
-          </div>
+            );
+          })}
+          <fieldset>
+            <legend className="form-label">Delivery</legend>
+            {DELIVERY_OPTIONS.map(({ rupees, label }) => (
+              <label key={rupees} className="filter-checkbox">
+                <input
+                  type="radio"
+                  name="delivery"
+                  checked={delivery === rupees}
+                  onChange={() => setDelivery(rupees)}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        </fieldset>
+
+        <div className="order-summary">
+          <p>Item Total: {formatRupees(itemTotalPaise)}</p>
+          <p>Delivery: {formatRupees(delivery * 100)}</p>
+          <p className="order-total">Total: {formatRupees(totalPaise)}</p>
+        </div>
+
+        <div className="notice mt-6 text-left">
+          <p className="font-semibold">This is a demo, so use the test card</p>
+          <p>
+            4242 4242 4242 4242, expiry 12/34, CVC 567. The name, email and
+            postcode can be made up.
+          </p>
+        </div>
+
+        {paymentError && (
+          <p role="alert" className="form-error mt-4">
+            The payment page could not be opened. Your cart is safe, so please
+            try again.
+          </p>
         )}
-      </div>
-    </div>
+        <button
+          type="submit"
+          className="btn-primary mt-4 w-full"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Opening payment page…' : 'Place Order'}
+        </button>
+      </form>
+    </main>
   );
 };
 

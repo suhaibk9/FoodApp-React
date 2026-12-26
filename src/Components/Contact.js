@@ -2,8 +2,12 @@ import React from 'react';
 
 const Contact = () => {
   return (
-    <div className="contact-container">
-      <h1 className="contact-header">Contact Us</h1>
+    <main className="page-container">
+      <div className="content-card">
+      <h1 className="page-title">Contact Us</h1>
+      <p className="notice mt-4">
+        FoodApp is a demo, so the details on this page are placeholders.
+      </p>
 
       <div className="contact-section">
         <p className="contact-text">
@@ -69,13 +73,14 @@ const Contact = () => {
         </ul>
       </div>
 
-      <div className="contact-section text-center">
+      <div className="contact-section">
         <p className="contact-text">We look forward to hearing from you!</p>
         <p className="contact-text mt-3">
           <strong>The FoodApp Team</strong>
         </p>
       </div>
-    </div>
+      </div>
+    </main>
   );
 };
 

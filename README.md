@@ -1,18 +1,20 @@
 # FoodApp - A React-Based Food Ordering Platform
 
-**FoodApp** is a modern, responsive web application built with React that allows users to browse, select, and order food from their favorite restaurants. The app leverages a user-friendly interface and state-of-the-art technologies to deliver a seamless online food ordering experience.
+**FoodApp** is a React web app for browsing restaurants in Bangalore, building a cart and paying through Stripe in test mode. It is a demo: no food is delivered.
 
 ## Key Features
 
 - **Restaurant Browsing**: Users can explore a wide variety of restaurants with detailed menus.
-- **Real-Time Cart Management**: Add, remove, and modify items in the cart with real-time updates.
+- **Menu Search and Filters**: Search a menu, show vegetarian dishes only, or hide sold out dishes.
+- **Cart**: Add, remove and change quantities. The cart is saved in the browser, so it survives a refresh or a failed payment.
 - **Checkout Process**: A streamlined checkout process that includes user information capture and delivery options.
 - **Order Summary**: Detailed order summary and confirmation screen post-checkout. Confetti appears on the success page to celebrate a successful order.
 - **Payment Integration**: Seamless payment processing using Stripe.
 - **Responsive Design**: Ensures optimal user experience on both desktop and mobile devices.
 - **State Management**: Utilizes Redux for efficient state management across the application.
 - **Testing**: Includes unit testing with Jest to ensure code reliability.
-- **Search and Sort**: On the home page, users can search for restaurants by name, filter by highest-rated restaurants (4+ rating), and sort by rating both high to low and low to high.
+- **Search and Sort**: On the home page, search by name or cuisine, show restaurants rated 4.0 and above, and sort by rating. Search and sort work together.
+- **Server Start-up**: The backend runs on a free tier that sleeps. The app explains a slow start and offers a retry if a request fails.
 
 ## Technologies Used
 
@@ -25,10 +27,21 @@
 - **Stripe**: For payment processing.
 - **Jest**: For unit testing.
 
+## Running Locally
+
+```bash
+npm install
+npm start      # development server
+npm test       # unit tests
+npm run build  # production build
+```
+
+The hosted backend only accepts requests from the live site, so for local development run the backend yourself and set `BACKEND_URL` in `src/utils/constants.js`.
+
 ## Routing
 
 - `/` - Home Page of the app where it lists all restaurants.
-- `/restaurant/:restaurantid` - When clicking on the restaurant on the home page it will take you to this page where all items sold by the restaurant are listed.
+- `/resturant/:id` - When clicking on the restaurant on the home page it will take you to this page where all items sold by the restaurant are listed.
 - `/cart` - After adding items you can go to the cart where all your added items will be listed and you will be given the option to remove the item and also change the quantity.
 - `/checkout` - After the cart, enter your details and see the items you have ordered.
 - `/success` - After clicking on place order in the checkout page you will be routed to the Stripe payment page, then if payment is successful you will be routed to the success page.

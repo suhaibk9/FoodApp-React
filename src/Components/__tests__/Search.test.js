@@ -1,58 +1,102 @@
-import Body from '../body';
-import React, { Component } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom'; // Import this to use custom matchers
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import { BrowserRouter } from 'react-router-dom';
+import Body from '../body';
 import MOCK_DATA from '../mocks/restListDataMock.json';
-import { act } from 'react-dom/test-utils';
-global.fetch = jest.fn(() =>
-  Promise.resolve({
-    json: () =>
-      Promise.resolve(
-        data.data.cards[1].card.card.gridElements.infoWithStyle.restaurants
-      ),
-  })
-);
-it('renders the body component', async () => {
-  await React.act(async () => {
-    render(
-      <BrowserRouter>
-        <Body />
-      </BrowserRouter>
-    );
-  });
-  const searchBox = screen.getByTestId('search-input');
-  fireEvent.change(searchBox, { target: { value: 'Pizza' } });
-  const cards = screen.getAllByTestId('res-card');
-  expect(cards.length).toBeGreaterThan(0);
-});
-it('Render Top Reated Restaurants', async () => {
-  await act(async () => {
-    render(
-      <BrowserRouter>
-        <Body />
-      </BrowserRouter>
-    );
-  });
-  const select = screen.getByTestId('sort-select');
-  fireEvent.change(select, { target: { value: 'highRate' } });
-  const cards = screen.getAllByTestId('res-card');
-  expect(cards.length).toBeGreaterThan(0);
+
+const ALL =
+  MOCK_DATA.data.cards[1].card.card.gridElements.infoWithStyle.restaurants.map(
+    ({ info }) => info
+  );
+
+const renderBody = async () => {
+  render(
+    <BrowserRouter>
+      <Body />
+    </BrowserRouter>
+  );
+  await screen.findAllByTestId('res-card');
+};
+
+const names = () =>
+  screen
+    .queryAllByTestId('res-card')
+    .map((card) => card.querySelector('h3').textContent);
+const search = (value) =>
+  fireEvent.change(screen.getByTestId('search-input'), { target: { value } });
+const sort = (value) =>
+  fireEvent.change(screen.getByTestId('sort-select'), { target: { value } });
+
+beforeEach(() => {
+  global.fetch = jest.fn(() =>
+    Promise.resolve({ ok: true, json: async () => MOCK_DATA })
+  );
 });
 
-describe('Tests description', () => {
-  //beforeAll accepts a callback and that callback runs before all the tests
-  beforeAll(() => {});
-  //beforeEach accepts a callback and that callback runs before each test
-  beforeEach(() => {});
-  //afterEach accepts a callback and that callback runs after each test
-  afterEach(() => {});
-  //afterAll accepts a callback and that callback runs after all the tests
-  afterAll(() => {});
-  it('Test1', () => {});
-  it('Test2', () => {});
-  //beforeAll will run before both Test1 and Test2.
-  //beforeEach will run before each test, so before Test1 and before Test2. Basically twice.
-  //afterEach will run after each test, so after Test1 and after Test2. Basically twice.
-  //afterAll will run after both Test1 and Test2.
+it('lists every restaurant', async () => {
+  await renderBody();
+  expect(names()).toEqual(ALL.map(({ name }) => name));
+});
+
+it('searches by name', async () => {
+  await renderBody();
+  const target = ALL[0].name;
+  search(target.toUpperCase());
+  expect(names()).toContain(target);
+  expect(names().length).toBeLessThan(ALL.length);
+});
+
+it('keeps the sort order while searching', async () => {
+  await renderBody();
+  sort('ascRating');
+  search('a');
+  const ratings = names().map(
+    (name) => ALL.find((restaurant) => restaurant.name === name).avgRating
+  );
+  expect(ratings.length).toBeGreaterThan(1);
+  expect(ratings).toEqual([...ratings].sort((a, b) => a - b));
+});
+
+it('includes restaurants rated exactly 4 in the 4.0 filter', async () => {
+  await renderBody();
+  sort('highRate');
+  expect(names()).toHaveLength(ALL.filter((r) => r.avgRating >= 4).length);
+});
+
+it('offers a way back when nothing matches', async () => {
+  await renderBody();
+  search('zzzzzz');
+  expect(names()).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Show all restaurants' }));
+  expect(names()).toHaveLength(ALL.length);
+});
+
+it('reports a failed request instead of an empty list', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  render(
+    <BrowserRouter>
+      <Body />
+    </BrowserRouter>
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load the restaurants'
+  );
+  expect(screen.queryByText('No restaurants found')).not.toBeInTheDocument();
+  console.error.mockRestore();
+});
+
+it('explains a slow server', async () => {
+  jest.useFakeTimers();
+  global.fetch = jest.fn(() => new Promise(() => {}));
+  render(
+    <BrowserRouter>
+      <Body />
+    </BrowserRouter>
+  );
+  expect(screen.queryByText(/server sleeps/)).not.toBeInTheDocument();
+  act(() => jest.advanceTimersByTime(4000));
+  expect(screen.getByText(/server sleeps/)).toBeInTheDocument();
+  jest.useRealTimers();
 });

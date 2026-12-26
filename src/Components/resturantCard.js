@@ -4,52 +4,57 @@ import { Link } from 'react-router-dom';
 
 const RestaurantCard = ({ restaurant }) => {
   const imageUrl = `${CDN_URL}${restaurant.cloudinaryImageId}`;
+  const place = [restaurant.areaName, restaurant.sla?.slaString]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Link
       data-testid="res-card"
       to={`/resturant/${restaurant.id}`}
-      className="no-underline text-inherit block"
+      className="restaurant-card"
     >
-      <div className="restaurant-card h-auto min-h-[280px] sm:min-h-[320px] md:h-96">
-        <img
-          className="w-full h-36 sm:h-40 object-cover rounded-lg"
-          src={imageUrl}
-          alt="Restaurant Logo"
-        />
-        <div className="flex flex-col items-start w-full mt-2 p-1 h-full justify-between flex-1">
-          <h3 className="m-1 text-left w-full text-base sm:text-lg font-bold text-gray-800 line-clamp-2">
-            {restaurant.name}
-          </h3>
-          <div className="flex items-center m-1 text-left w-full text-sm text-gray-700">
-            <span className="text-yellow-500 mr-1">★</span>
-            {restaurant.avgRating} stars
-          </div>
-          <h4 className="m-1 text-left w-full text-xs sm:text-sm text-gray-600 line-clamp-2">
-            {restaurant.cuisines.join(', ')}
-          </h4>
-          <h4 className="m-1 text-left w-full text-sm font-semibold text-gray-700 mt-auto">
-            {restaurant.costForTwo}
-          </h4>
-        </div>
+      <img
+        className="restaurant-card-image"
+        src={imageUrl}
+        alt="Restaurant Logo"
+        loading="lazy"
+      />
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <h3 className="text-lg font-bold leading-snug text-stone-900 line-clamp-2">
+          {restaurant.name}
+        </h3>
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-stone-800">
+          {restaurant.avgRating ? (
+            <>
+              <span aria-hidden="true" className="text-orange-600">
+                ★
+              </span>
+              <span>{`${restaurant.avgRating} stars`}</span>
+            </>
+          ) : (
+            <span>New</span>
+          )}
+        </p>
+        <p className="text-sm text-stone-600 line-clamp-2">
+          {(restaurant.cuisines || []).join(', ')}
+        </p>
+        {place && <p className="text-sm text-stone-600">{place}</p>}
+        <p className="mt-auto pt-2 text-sm font-semibold text-stone-800">
+          {restaurant.costForTwo}
+        </p>
       </div>
     </Link>
   );
 };
 
-export const withVegLabel = (RestaurantCard) => {
-  const Veg = ({ restaurant }) => {
-    return (
-      <div className="relative">
-        {restaurant.hasOwnProperty('veg') && restaurant.veg && (
-          <div className="absolute top-4 left-4 sm:left-3 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold z-20 shadow-md">
-            Veg
-          </div>
-        )}
-        <RestaurantCard restaurant={restaurant} />
-      </div>
-    );
-  };
+export const withVegLabel = (Card) => {
+  const Veg = ({ restaurant }) => (
+    <div className="relative h-full">
+      {restaurant.veg && <span className="veg-badge">Veg</span>}
+      <Card restaurant={restaurant} />
+    </div>
+  );
   return Veg;
 };
 

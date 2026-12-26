@@ -68,32 +68,17 @@ const cartSlice = createSlice({
       const itemIndex = state.items.findIndex(
         (item) => item.id === action.payload
       );
-      if (itemIndex >= 0 && state.items[itemIndex].quantity > 1) {
+      if (itemIndex >= 0) {
         state.items[itemIndex].quantity -= 1;
+        if (state.items[itemIndex].quantity <= 0) {
+          state.items.splice(itemIndex, 1);
+        }
       }
       state.totalQuantity = state.items.reduce(
         (total, item) => total + item.quantity,
         0
       );
     },
-    increaseQuantity: (state, action) => {
-      const item = state.items.find((item) => item.id === action.payload);
-      if (item) {
-        item.quantity++;
-        state.totalQuantity++;
-      }
-    },
-    decreaseQuantity: (state, action) => {
-      const item = state.items.find((item) => item.id === action.payload);
-      if (item) {
-        item.quantity--;
-        state.totalQuantity--;
-        if (item.quantity === 0) {
-          state.items = state.items.filter((i) => i.id !== item.id);
-        }
-      }
-    },
-
     setRestaurantName: (state, action) => {
       state.restaurantName = action.payload;
     },
@@ -103,6 +88,14 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addItem, removeItem, clearCart, updateQuantity, increaseQuantity, decreaseQuantity, 
-  incrementQuantity, decrementQuantity, setRestaurantName,setOrderSummary } = cartSlice.actions;
+export const {
+  addItem,
+  removeItem,
+  clearCart,
+  updateQuantity,
+  incrementQuantity,
+  decrementQuantity,
+  setRestaurantName,
+  setOrderSummary,
+} = cartSlice.actions;
 export default cartSlice.reducer;
