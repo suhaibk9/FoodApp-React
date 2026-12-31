@@ -5,6 +5,7 @@ import ShimmerCard from './Shimmer';
 import { LoadError, SlowNotice } from './StatusMessage';
 import { ScrollWords } from '../motion';
 import { API_URL } from '../utils/constants';
+import { closeKeyboardOnEnter } from '../utils/closeKeyboard';
 import useFetch from '../utils/useFetch';
 import useOnlineStatus from '../utils/useOnelineStatus';
 
@@ -73,6 +74,8 @@ const Body = () => {
                 aria-label="Search by name or cuisine"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={closeKeyboardOnEnter}
+                enterKeyHint="search"
                 data-testid="search-input"
                 className="input-field"
               />

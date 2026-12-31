@@ -5,6 +5,7 @@ import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import MenuItem from './MenuItem';
 import { LoadError, SlowNotice } from './StatusMessage';
+import { closeKeyboardOnEnter } from '../utils/closeKeyboard';
 import useResturantMenu from '../utils/useResturantMenu';
 import { isInStock } from '../utils/parseMenu';
 import {
@@ -166,6 +167,8 @@ const Menu = ({ restaurant, sections }) => {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={closeKeyboardOnEnter}
+                enterKeyHint="search"
                 placeholder="Search this menu"
                 aria-label="Search this menu"
                 className="input-field sm:flex-1 lg:flex-none"

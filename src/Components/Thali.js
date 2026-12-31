@@ -44,6 +44,7 @@ const Thali = ({ restaurants }) => {
     if (reduced || !window.matchMedia?.(FINE_POINTER).matches) return undefined;
     const area = ref.current.closest('.home-hero');
     const handleMove = (event) => {
+      if (event.pointerType === 'touch') return;
       x.set(event.clientX / window.innerWidth - 0.5);
       y.set(event.clientY / window.innerHeight - 0.5);
     };
