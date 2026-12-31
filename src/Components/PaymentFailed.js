@@ -8,12 +8,12 @@ const PaymentFailed = () => {
 
   return (
     <main className="page-container">
-      <div className="content-card text-center">
+      <div className="content-card">
         <h1 className="page-title">Payment failed</h1>
         <p className="message-text">
           Your payment did not go through. Your cart is still here.
         </p>
-        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link to="/checkout" className="btn-primary">
             Try Again
           </Link>

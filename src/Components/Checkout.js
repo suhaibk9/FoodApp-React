@@ -3,11 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { setOrderSummary } from '../utils/cartSlice';
 import { Payment_URL } from '../utils/constants';
-import {
-  formatRupees,
-  getCartTotalPaise,
-  getPricePaise,
-} from '../utils/money';
+import { formatRupees, getCartTotalPaise, getPricePaise } from '../utils/money';
 
 const DELIVERY_OPTIONS = [
   { rupees: 30, label: 'Standard Delivery (₹30)' },
@@ -38,7 +34,7 @@ export const validate = ({ name, number, address }) => {
 
 const Checkout = () => {
   const { items, totalQuantity, restaurantName } = useSelector(
-    (state) => state.cart
+    (state) => state.cart,
   );
   const dispatch = useDispatch();
   const formRef = useRef(null);
@@ -106,10 +102,10 @@ const Checkout = () => {
   if (items.length === 0) {
     return (
       <main className="page-container">
-        <div className="content-card text-center">
+        <div className="content-card">
           <h1 className="page-title">Your cart is empty</h1>
           <p className="message-text">Add something before checking out.</p>
-          <Link to="/" className="btn-primary mt-5">
+          <Link to="/" className="btn-primary mt-7">
             Browse restaurants
           </Link>
         </div>
@@ -121,17 +117,17 @@ const Checkout = () => {
     <main className="page-container">
       <form
         ref={formRef}
-        className="content-card"
+        className="order-page"
         onSubmit={handlePlaceOrder}
         noValidate
       >
         <h1 className="page-title">Checkout</h1>
-        <ul className="mt-4">
+        <ul className="order-aside mt-4">
           {items.map((item) => (
             <li key={item.id} className="cart-item">
               <span className="min-w-0 flex-1">
                 {item.name}{' '}
-                <span className="whitespace-nowrap text-stone-600">
+                <span className="whitespace-nowrap text-soft">
                   × {item.quantity}
                 </span>
               </span>
@@ -140,7 +136,7 @@ const Checkout = () => {
           ))}
         </ul>
 
-        <fieldset disabled={isSubmitting} className="mt-6">
+        <fieldset disabled={isSubmitting} className="order-main mt-8">
           {FIELDS.map(({ id, label, multiline, type = 'text', ...rest }) => {
             const Field = multiline ? 'textarea' : 'input';
             return (
@@ -183,33 +179,37 @@ const Checkout = () => {
           </fieldset>
         </fieldset>
 
-        <div className="order-summary">
-          <p>Item Total: {formatRupees(itemTotalPaise)}</p>
-          <p>Delivery: {formatRupees(delivery * 100)}</p>
-          <p className="order-total">Total: {formatRupees(totalPaise)}</p>
-        </div>
+        <div className="order-aside">
+          <div className="order-summary">
+            <p>Item Total: {formatRupees(itemTotalPaise)}</p>
+            <p>Delivery: {formatRupees(delivery * 100)}</p>
+            <p className="order-total">Total: {formatRupees(totalPaise)}</p>
+          </div>
 
-        <div className="notice mt-6 text-left">
-          <p className="font-semibold">This is a demo, so use the test card</p>
-          <p>
-            4242 4242 4242 4242, expiry 12/34, CVC 567. The name, email and
-            postcode can be made up.
-          </p>
-        </div>
+          <div className="notice mt-8">
+            <p className="font-semibold">
+              This is a demo, so use the test card
+            </p>
+            <p>
+              4242 4242 4242 4242, expiry 12/34, CVC 567. The name, email and
+              postcode can be made up.
+            </p>
+          </div>
 
-        {paymentError && (
-          <p role="alert" className="form-error mt-4">
-            The payment page could not be opened. Your cart is safe, so please
-            try again.
-          </p>
-        )}
-        <button
-          type="submit"
-          className="btn-primary mt-4 w-full"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Opening payment page…' : 'Place Order'}
-        </button>
+          {paymentError && (
+            <p role="alert" className="form-error mt-4">
+              The payment page could not be opened. Your cart is safe, so please
+              try again.
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn-primary mt-6 w-full"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Opening payment page…' : 'Place Order'}
+          </button>
+        </div>
       </form>
     </main>
   );

@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "start": "parcel index.html",
-    "build": "parcel build index.html",
+    "build": "parcel build index.html && cp assets/logo/og.png dist/og.png",
     "test": "jest",
     "watch-test": "jest --watch"
   },
@@ -15,6 +15,8 @@
     "@babel/core": "^7.24.7",
     "@babel/preset-env": "^7.24.7",
     "@babel/preset-react": "^7.24.7",
+    "@parcel/packager-raw-url": "^2.12.0",
+    "@parcel/transformer-webmanifest": "^2.12.0",
     "@testing-library/jest-dom": "^6.4.6",
     "@testing-library/react": "^16.0.0",
     "babel-jest": "^29.7.0",
@@ -36,6 +38,7 @@
     "@stripe/react-stripe-js": "^2.7.1",
     "@stripe/stripe-js": "^3.5.0",
     "axios": "^1.7.2",
+    "framer-motion": "^15.0.4",
     "react": "^18.3.1",
     "react-collapsible": "^2.10.0",
     "react-confetti": "^6.1.0",

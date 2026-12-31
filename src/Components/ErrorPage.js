@@ -7,7 +7,7 @@ const ErrorPage = () => {
 
   return (
     <main className="page-container">
-      <div className="content-card text-center">
+      <div className="content-card">
         <h1 className="page-title">
           {notFound ? 'Page not found' : 'Something went wrong'}
         </h1>
@@ -16,7 +16,7 @@ const ErrorPage = () => {
             ? 'There is nothing at this address.'
             : 'The page hit an unexpected error. Reloading may fix it.'}
         </p>
-        <a href="/" className="btn-primary mt-5">
+        <a href="/" className="btn-primary mt-7">
           Go to Homepage
         </a>
       </div>

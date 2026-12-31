@@ -13,7 +13,7 @@ const MenuItem = ({ item, quantity, onAdd, onIncrease, onDecrease }) => {
         <p className={item.isVeg ? 'diet diet-veg' : 'diet diet-nonveg'}>
           {item.isVeg ? 'Veg' : 'Non-veg'}
         </p>
-        <h4 className="menu-item-title">{item.name}</h4>
+        <h3 className="menu-item-title">{item.name}</h3>
         <p className="menu-item-price">{formatRupees(getPricePaise(item))}</p>
         {item.description && (
           <p className="menu-item-description">{item.description}</p>

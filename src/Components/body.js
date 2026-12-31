@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import RestaurantCard, { withVegLabel } from './resturantCard';
+import Thali from './Thali';
 import ShimmerCard from './Shimmer';
 import { LoadError, SlowNotice } from './StatusMessage';
+import { ScrollWords } from '../motion';
 import { API_URL } from '../utils/constants';
 import useFetch from '../utils/useFetch';
 import useOnlineStatus from '../utils/useOnelineStatus';
@@ -10,10 +12,7 @@ const VegRestaurantCard = withVegLabel(RestaurantCard);
 
 const parseRestaurants = (response) => {
   const list = (response?.data?.cards || [])
-    .map(
-      (entry) =>
-        entry?.card?.card?.gridElements?.infoWithStyle?.restaurants
-    )
+    .map((entry) => entry?.card?.card?.gridElements?.infoWithStyle?.restaurants)
     .find((restaurants) => restaurants?.length > 0);
   if (!list) throw new Error('No restaurants in the response');
   return list.map((entry) => entry.info);
@@ -21,7 +20,8 @@ const parseRestaurants = (response) => {
 
 // New restaurants have no rating yet; they sort last either way.
 const byRating = (direction) => (a, b) => {
-  if (!a.avgRating || !b.avgRating) return a.avgRating ? -1 : b.avgRating ? 1 : 0;
+  if (!a.avgRating || !b.avgRating)
+    return a.avgRating ? -1 : b.avgRating ? 1 : 0;
   return direction * (a.avgRating - b.avgRating);
 };
 
@@ -30,7 +30,7 @@ const getVisible = (restaurants, query, sort) => {
   const matches = restaurants.filter(
     ({ name, cuisines = [] }) =>
       name.toLowerCase().includes(text) ||
-      cuisines.some((cuisine) => cuisine.toLowerCase().includes(text))
+      cuisines.some((cuisine) => cuisine.toLowerCase().includes(text)),
   );
   if (sort === 'highRate') return matches.filter((r) => r.avgRating >= 4);
   if (sort === 'descRating') return matches.sort(byRating(-1));
@@ -46,7 +46,7 @@ const Body = () => {
 
   const restaurants = useMemo(
     () => getVisible(data || [], searchQuery, selectedSort),
-    [data, searchQuery, selectedSort]
+    [data, searchQuery, selectedSort],
   );
 
   if (!onlineStatus && !data) {
@@ -61,33 +61,41 @@ const Body = () => {
   }
 
   return (
-    <main className="page-container">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="page-title">Restaurants in Bangalore</h1>
-        <div className="list-controls">
-          <input
-            type="search"
-            placeholder="Search by name or cuisine"
-            aria-label="Search by name or cuisine"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            data-testid="search-input"
-            className="input-field sm:max-w-md"
-          />
-          <select
-            data-testid="sort-select"
-            aria-label="Sort restaurants"
-            value={selectedSort}
-            onChange={(event) => setSelectedSort(event.target.value)}
-            className="input-field sm:w-auto cursor-pointer"
-          >
-            <option value="popularity">Sort by popularity</option>
-            <option value="highRate">Rated 4.0 and above</option>
-            <option value="descRating">Rating: high to low</option>
-            <option value="ascRating">Rating: low to high</option>
-          </select>
+    <main>
+      <div className="home-hero">
+        <div className="shell home-grid">
+          <div className="home-copy">
+            <h1 className="home-title">Restaurants in Bangalore</h1>
+            <div className="list-controls">
+              <input
+                type="search"
+                placeholder="Search by name or cuisine"
+                aria-label="Search by name or cuisine"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                data-testid="search-input"
+                className="input-field"
+              />
+              <select
+                data-testid="sort-select"
+                aria-label="Sort restaurants"
+                value={selectedSort}
+                onChange={(event) => setSelectedSort(event.target.value)}
+                className="input-field sm:w-auto cursor-pointer"
+              >
+                <option value="popularity">Sort by popularity</option>
+                <option value="highRate">Rated 4.0 and above</option>
+                <option value="descRating">Rating: high to low</option>
+                <option value="ascRating">Rating: low to high</option>
+              </select>
+            </div>
+          </div>
+          <Thali restaurants={data || []} />
         </div>
+      </div>
 
+      <div className="page-container">
+        <h2 className="sr-only">All restaurants</h2>
         {status === 'loading' && (
           <div aria-busy="true">
             {slow && <SlowNotice />}
@@ -132,6 +140,13 @@ const Body = () => {
             </button>
           </div>
         )}
+      </div>
+
+      <div className="statement">
+        <ScrollWords>
+          Pick a restaurant, fill a cart and pay with a test card. This is a
+          demo, so no food is on its way.
+        </ScrollWords>
       </div>
     </main>
   );

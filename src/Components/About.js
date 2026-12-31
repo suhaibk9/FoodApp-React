@@ -1,73 +1,80 @@
 import React from 'react';
-import useFetch from '../utils/useFetch';
+import portrait from '../../assets/suhaib-khan.webp';
 
-const PROFILE_URL = 'https://api.github.com/users/suhaibk9';
-const parseProfile = (profile) => profile;
+const FACTS = [
+  ['Now', 'AI Frontend Developer at Fletchers Solicitors'],
+  ['Before', 'Associate Software Developer at Collins Aerospace'],
+  ['Studied', 'MSc Advanced Computer Science, University of Liverpool'],
+  ['Works with', 'React, TypeScript, Redux Toolkit and Node.js'],
+];
 
-const AboutUs = () => {
-  const { data: profile } = useFetch(PROFILE_URL, parseProfile);
-  const facts = profile
-    ? [
-        ['Location', profile.location],
-        ['Company', profile.company],
-        ['Public repositories', profile.public_repos],
-      ].filter(([, value]) => value)
-    : [];
+const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 
-  return (
-    <main className="page-container">
-      <div className="content-card">
-        <h1 className="page-title">About Us</h1>
-        <p className="message-text">
-          FoodApp is a demo food ordering app built by Suhaib Khan with React,
-          Redux and Stripe. Restaurants and menus come from Swiggy listings in
-          Bangalore, and payments run in Stripe test mode.
-        </p>
-
-        {/* The page is complete without this card, so a GitHub error hides it. */}
-        {profile && (
-          <div className="mt-6 flex flex-col gap-5 border-t border-stone-200 pt-6 sm:flex-row">
-            <img
-              src={profile.avatar_url}
-              alt=""
-              className="h-24 w-24 rounded-full"
-            />
-            <div>
-              <h2 className="text-xl font-bold">{profile.name}</h2>
-              {profile.bio && <p className="message-text">{profile.bio}</p>}
-              <dl className="mt-3 space-y-1">
-                {facts.map(([label, value]) => (
-                  <div key={label} className="flex gap-2">
-                    <dt className="font-semibold">{label}:</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+const AboutUs = () => (
+  <main>
+    <div className="about-hero">
+      <div className="shell about-grid">
+        <div className="about-copy">
+          <h1 className="page-title">About Us</h1>
+          <p className="about-lead">
+            FoodApp is built by one person. I'm Suhaib Khan, a Senior Frontend
+            Developer with 4+ years of shipping production web apps.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="https://suhaibk9.in/" {...newTab} className="btn-turmeric">
+              Visit my website
+            </a>
+            <div className="flex gap-6">
+              <a
+                href="https://github.com/suhaibk9"
+                {...newTab}
+                className="about-link"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/in/suhaibk9/"
+                {...newTab}
+                className="about-link"
+              >
+                LinkedIn
+              </a>
             </div>
           </div>
-        )}
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href="https://github.com/suhaibk9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary"
-          >
-            GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/suhaibk9/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary"
-          >
-            LinkedIn
-          </a>
         </div>
+        <img
+          src={portrait}
+          alt="Illustrated portrait of Suhaib Khan"
+          className="about-portrait"
+        />
       </div>
-    </main>
-  );
-};
+    </div>
+
+    <div className="page-container about-details">
+      <section>
+        <h2 className="message-title">About me</h2>
+        <dl className="mt-5">
+          {FACTS.map(([label, value]) => (
+            <div key={label} className="about-fact">
+              <dt className="font-bold">{label}</dt>
+              <dd className="text-soft">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2 className="message-title">About this app</h2>
+        <p className="message-text">
+          FoodApp is a demo food ordering app made with React, Redux and Stripe.
+          Restaurants and menus come from Swiggy listings in Bangalore.
+        </p>
+        <p className="message-text">
+          Payments run in Stripe test mode, so no real money moves and no food
+          turns up.
+        </p>
+      </section>
+    </div>
+  </main>
+);
 
 export default AboutUs;

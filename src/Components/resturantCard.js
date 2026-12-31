@@ -14,35 +14,30 @@ const RestaurantCard = ({ restaurant }) => {
       to={`/resturant/${restaurant.id}`}
       className="restaurant-card"
     >
-      <img
-        className="restaurant-card-image"
-        src={imageUrl}
-        alt="Restaurant Logo"
-        loading="lazy"
-      />
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="text-lg font-bold leading-snug text-stone-900 line-clamp-2">
+      <div className="restaurant-card-image">
+        <img src={imageUrl} alt="Restaurant Logo" loading="lazy" />
+      </div>
+      <div className="pt-4">
+        <h3 className="restaurant-name truncate" title={restaurant.name}>
           {restaurant.name}
         </h3>
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-stone-800">
-          {restaurant.avgRating ? (
-            <>
-              <span aria-hidden="true" className="text-orange-600">
-                ★
-              </span>
-              <span>{`${restaurant.avgRating} stars`}</span>
-            </>
-          ) : (
-            <span>New</span>
-          )}
-        </p>
-        <p className="text-sm text-stone-600 line-clamp-2">
+        <p className="mt-1 truncate text-soft">
           {(restaurant.cuisines || []).join(', ')}
         </p>
-        {place && <p className="text-sm text-stone-600">{place}</p>}
-        <p className="mt-auto pt-2 text-sm font-semibold text-stone-800">
-          {restaurant.costForTwo}
-        </p>
+        <p className="truncate text-soft">{place}</p>
+        <div className="mt-1 flex items-center justify-between gap-4">
+          <p className="font-semibold">{restaurant.costForTwo}</p>
+          <p className="flex flex-shrink-0 items-center gap-1 font-bold">
+            {restaurant.avgRating ? (
+              <>
+                <span aria-hidden="true">★</span>
+                <span>{`${restaurant.avgRating} stars`}</span>
+              </>
+            ) : (
+              <span>New</span>
+            )}
+          </p>
+        </div>
       </div>
     </Link>
   );

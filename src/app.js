@@ -17,15 +17,18 @@ import Checkout from './Components/Checkout';
 import Success from './Components/Success';
 import PaymentFailed from './Components/PaymentFailed';
 import RestaurantDetails from './Components/ResturantDetails';
+import { MotionProvider } from './motion';
 import appStore from './utils/appStore';
 
 const App = () => (
   <Provider store={appStore}>
-    <div className="app">
-      <Header />
-      <Outlet />
-      <ScrollRestoration />
-    </div>
+    <MotionProvider>
+      <div className="app">
+        <Header />
+        <Outlet />
+        <ScrollRestoration />
+      </div>
+    </MotionProvider>
   </Provider>
 );
 

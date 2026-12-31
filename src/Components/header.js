@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import AppLogo from '../../assets/AppLogo.jpg';
+import Logo from './Logo';
 
 const LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -27,9 +27,10 @@ const Header = () => {
       className="site-header safe-top"
       onKeyDown={(event) => event.key === 'Escape' && closeMenu()}
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 sm:px-6">
-        <Link to="/" className="mr-auto flex items-center" onClick={closeMenu}>
-          <img className="h-14 w-14 rounded-lg" src={AppLogo} alt="FoodApp home" />
+      <div className="shell flex items-center gap-2 py-2">
+        <Link to="/" className="wordmark" onClick={closeMenu}>
+          <Logo className="h-9 w-9 flex-none text-turmeric" />
+          FoodApp
         </Link>
 
         <nav
@@ -57,7 +58,7 @@ const Header = () => {
 
         <button
           type="button"
-          className="touch-target rounded-lg hover:bg-stone-100 md:hidden"
+          className="touch-target -mr-2 md:hidden"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}

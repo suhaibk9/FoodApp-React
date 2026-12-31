@@ -42,10 +42,10 @@ const Success = () => {
   if (!order) {
     return (
       <main className="page-container">
-        <div className="content-card text-center">
+        <div className="content-card">
           <h1 className="page-title">No order found</h1>
           <p className="message-text">Place an order to see it here.</p>
-          <Link to="/" className="btn-primary mt-5">
+          <Link to="/" className="btn-primary mt-7">
             Browse restaurants
           </Link>
         </div>
@@ -62,7 +62,7 @@ const Success = () => {
         <h1 className="page-title">Thank you!</h1>
         <p className="message-text">
           Your order from{' '}
-          <span className="font-semibold text-stone-900">
+          <span className="font-semibold">
             {order.restaurantName}
           </span>{' '}
           has been placed.
@@ -72,7 +72,7 @@ const Success = () => {
           {order.items.map((item) => (
             <li key={item.id} className="cart-item">
               <span className="min-w-0 flex-1">{item.name}</span>
-              <span className="text-stone-600">× {item.quantity}</span>
+              <span className="text-soft">× {item.quantity}</span>
             </li>
           ))}
         </ul>
@@ -84,7 +84,7 @@ const Success = () => {
         <p className="notice mt-6">
           This is a demo store, so no food is on its way.
         </p>
-        <Link to="/" className="btn-primary mt-4 w-full">
+        <Link to="/" className="btn-primary mt-6 w-full sm:w-auto">
           Order more food
         </Link>
       </div>
